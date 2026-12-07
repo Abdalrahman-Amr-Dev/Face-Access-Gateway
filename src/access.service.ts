@@ -115,6 +115,7 @@ export class AccessService {
     if (entry.deciding) throw new Error('Decision is already processing');
     entry.deciding = true;
     try {
+      this.logger.log(`Processing frontend decision ${action} for event ${eventId}`);
       if (action === 'allow' || action === 'prevent') {
         this.send(entry.esp32, 'image.result', {
           status: action === 'allow' ? 'trusted' : 'blocked',
