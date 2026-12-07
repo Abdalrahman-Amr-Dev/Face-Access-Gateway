@@ -14,6 +14,7 @@ export class AccessService {
     string,
     {
       faceId: string;
+      esp32: WebSocket;
       expiresAt: number;
       deciding: boolean;
       notification: Record<string, unknown>;
@@ -37,7 +38,7 @@ export class AccessService {
     this.clients.delete(client);
   }
 
-  async process(image: Buffer, mimeType: string) {
+  async process(image: Buffer, mimeType: string, esp32: WebSocket) {
     if (!(await this.presence.detect(image, mimeType))) {
       return { status: 'no_face' };
     }
@@ -63,6 +64,7 @@ export class AccessService {
     };
     this.pending.set(eventId, {
       faceId: result.face_id,
+      esp32,
       expiresAt,
       deciding: false,
       notification,
@@ -108,14 +110,20 @@ export class AccessService {
     if (entry.deciding) throw new Error('Decision is already processing');
     entry.deciding = true;
     try {
-      if (action === 'trust')
+      if (action === 'allow' || action === 'prevent') {
+        this.send(entry.esp32, 'image.result', {
+          status: action === 'allow' ? 'trusted' : 'blocked',
+          eventId,
+        });
+      } else if (action === 'trust') {
         await this.recognition.trust(entry.faceId, (name as string).trim());
-      else if (action === 'block')
+      } else {
         await this.recognition.block(
           entry.faceId,
           (name as string).trim(),
           (reason as string | undefined) ?? 'Blocked by operator',
         );
+      }
       this.pending.delete(eventId);
       const result = { eventId, action };
       this.broadcast('decision.applied', result);

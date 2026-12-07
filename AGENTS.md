@@ -59,4 +59,4 @@ The user asked to make memory and a plan first. Do not begin implementation unti
 - Both gateways have Swagger-documented protocol HTTP endpoints. README documents all message formats and setup.
 - Build, lint, and a temporary mock-service WebSocket smoke check passed. No `.spec.ts` files were created or modified.
 
-- Four decision actions: allow/prevent resolve once without upstream enrollment; trust/block call /trust or /block and require a name. This one-time interpretation is a documented gateway protocol assumption. All decisions broadcast to frontends; ESP32 sockets do not receive later decisions.
+- Four decision actions: allow/prevent resolve once without upstream enrollment; trust/block call /trust or /block and require a name. All decisions broadcast to frontends. For allow/prevent, the original ESP32 connection receives a follow-up `image.result` with the same `eventId` if it is still open. Allow sends `status: "trusted"` and prevent sends `status: "blocked"`.

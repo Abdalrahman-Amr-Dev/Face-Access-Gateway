@@ -27,6 +27,20 @@ class Esp32ProtocolResponse {
 
   @ApiProperty({ example: 'image.rejected' })
   rejectedResponseEvent!: string;
+
+  @ApiProperty({
+    example: 'trusted',
+    description:
+      'When the frontend sends allow, the original ESP32 connection receives a follow-up image.result containing this status and the original eventId.',
+  })
+  allowResponseStatus!: string;
+
+  @ApiProperty({
+    example: 'blocked',
+    description:
+      'When the frontend sends prevent, the original ESP32 connection receives a follow-up image.result containing this status and the original eventId.',
+  })
+  preventResponseStatus!: string;
 }
 
 @Controller('esp32')
@@ -47,6 +61,8 @@ export class Esp32ProtocolController {
       maximumImageSize: '5 MB',
       acceptedResponseEvent: 'image.result',
       rejectedResponseEvent: 'image.rejected',
+      allowResponseStatus: 'trusted',
+      preventResponseStatus: 'blocked',
     };
   }
 }

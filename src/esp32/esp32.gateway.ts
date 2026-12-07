@@ -40,7 +40,7 @@ export class Esp32Gateway {
       const image = this.validateAndDecode(payload);
       return {
         event: 'image.result',
-        data: await this.access.process(image.buffer, image.mimeType),
+        data: await this.access.process(image.buffer, image.mimeType, client),
       };
     } catch (error) {
       return {

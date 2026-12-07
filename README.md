@@ -55,6 +55,18 @@ recognition `POST /verify` only when `has_face` is true. Each HTTP request has a
 {"event":"image.rejected","data":{"reason":"Face presence service unavailable"}}
 ```
 
+When the frontend chooses `allow` or `prevent` for an unknown result, the
+original ESP32 connection receives a follow-up message with the same `eventId`.
+`allow` sends `trusted` and `prevent` sends `blocked`.
+
+```json
+{"event":"image.result","data":{"status":"trusted","eventId":"<uuid>"}}
+{"event":"image.result","data":{"status":"blocked","eventId":"<uuid>"}}
+```
+
+The gateway sends the follow-up only while that connection is open. If the
+ESP32 disconnects, the frontend decision still resolves the pending event.
+
 An unknown result without a usable `face_id` cannot be enrolled. The API reports
 recognition status; physical lock control remains the ESP32's responsibility.
 Malformed JSON and unrecognized event names are ignored by the WebSocket adapter.
@@ -83,17 +95,14 @@ Reply using the notification's `eventId`:
 
 | Action | Behavior |
 |--------|----------|
-| `allow` | Resolve this event as allowed once; no recognition request. |
-| `prevent` | Resolve this event as denied once; no recognition request. |
+| `allow` | Approve this event once and send a `trusted` result to the original ESP32 connection. |
+| `prevent` | Deny this event once and send a `blocked` result to the original ESP32 connection. |
 | `trust` | Enroll the stored face ID with recognition `POST /trust`. |
 | `block` | Enroll the stored face ID with recognition `POST /block`. |
 
-Protocol assumption: allow/prevent are one-time decisions handled by this gateway,
-since the supplied recognition contract only defines trust/block enrollment.
-All four actions resolve the pending event. Future images of a face that was only
-allowed/prevented can still be unknown. Decisions are broadcast to frontends;
-the ESP32 image socket does not receive these later decisions, and physical
-access control must consume them separately.
+The gateway handles `allow` and `prevent` as one-time decisions. Future images
+of that face can still be unknown. All four actions resolve the pending event
+and are broadcast to frontends.
 
 `name` is required for trust/block and optional for allow/prevent. When provided,
 it must contain 1–100 characters (whitespace-only rejected). `reason` is optional
