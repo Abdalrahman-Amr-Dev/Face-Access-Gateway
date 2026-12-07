@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { WebSocket } from 'ws';
 import { FacePresenceClient } from './face-services/clients/face-presence.client.js';
@@ -9,6 +9,7 @@ const MAX_PENDING_EVENTS = 20;
 
 @Injectable()
 export class AccessService {
+  private readonly logger = new Logger(AccessService.name);
   private readonly clients = new Set<WebSocket>();
   private readonly pending = new Map<
     string,
@@ -80,13 +81,17 @@ export class AccessService {
       string,
       unknown
     >;
-    if (
-      typeof eventId !== 'string' ||
-      (action !== 'allow' &&
-        action !== 'prevent' &&
-        action !== 'trust' &&
-        action !== 'block')
-    ) {
+    const unsupportedAction =
+      action !== 'allow' &&
+      action !== 'prevent' &&
+      action !== 'trust' &&
+      action !== 'block';
+    if (unsupportedAction) {
+      const invalidAction =
+        typeof action === 'string' ? JSON.stringify(action) : typeof action;
+      this.logger.warn(`Unsupported frontend decision action ${invalidAction}`);
+    }
+    if (typeof eventId !== 'string' || unsupportedAction) {
       throw new Error(
         'eventId and action (allow, prevent, trust or block) are required',
       );
