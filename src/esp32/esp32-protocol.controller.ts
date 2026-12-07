@@ -41,6 +41,20 @@ class Esp32ProtocolResponse {
       'When the frontend sends prevent, the original ESP32 connection receives a follow-up image.result containing this status and the original eventId.',
   })
   preventResponseStatus!: string;
+
+  @ApiProperty({
+    example: 'trusted',
+    description:
+      'After trust enrollment succeeds, the original ESP32 connection receives a follow-up image.result with this status and the original eventId.',
+  })
+  trustResponseStatus!: string;
+
+  @ApiProperty({
+    example: 'blocked',
+    description:
+      'After block enrollment succeeds, the original ESP32 connection receives a follow-up image.result with this status and the original eventId.',
+  })
+  blockResponseStatus!: string;
 }
 
 @Controller('esp32')
@@ -63,6 +77,8 @@ export class Esp32ProtocolController {
       rejectedResponseEvent: 'image.rejected',
       allowResponseStatus: 'trusted',
       preventResponseStatus: 'blocked',
+      trustResponseStatus: 'trusted',
+      blockResponseStatus: 'blocked',
     };
   }
 }

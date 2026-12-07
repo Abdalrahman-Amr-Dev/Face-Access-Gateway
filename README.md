@@ -55,9 +55,10 @@ recognition `POST /verify` only when `has_face` is true. Each HTTP request has a
 {"event":"image.rejected","data":{"reason":"Face presence service unavailable"}}
 ```
 
-When the frontend chooses `allow` or `prevent` for an unknown result, the
-original ESP32 connection receives a follow-up message with the same `eventId`.
-`allow` sends `trusted` and `prevent` sends `blocked`.
+After a successful frontend decision, the original ESP32 connection receives a
+follow-up message with the same `eventId`. `allow` and `trust` send `trusted`.
+`prevent` and `block` send `blocked`. For `trust` and `block`, the gateway waits
+for the recognition service to confirm enrollment before sending the result.
 
 ```json
 {"event":"image.result","data":{"status":"trusted","eventId":"<uuid>"}}
@@ -97,8 +98,8 @@ Reply using the notification's `eventId`:
 |--------|----------|
 | `allow` | Approve this event once and send a `trusted` result to the original ESP32 connection. |
 | `prevent` | Deny this event once and send a `blocked` result to the original ESP32 connection. |
-| `trust` | Enroll the stored face ID with recognition `POST /trust`. |
-| `block` | Enroll the stored face ID with recognition `POST /block`. |
+| `trust` | Enroll the stored face ID with recognition `POST /trust`, then send a `trusted` result to the original ESP32 connection. |
+| `block` | Enroll the stored face ID with recognition `POST /block`, then send a `blocked` result to the original ESP32 connection. |
 
 The gateway handles `allow` and `prevent` as one-time decisions. Future images
 of that face can still be unknown. All four actions resolve the pending event
